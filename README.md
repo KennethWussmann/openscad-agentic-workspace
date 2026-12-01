@@ -58,7 +58,7 @@ flowchart LR
 - The dev server watches `src/`, `config.yaml` and shared libraries, and re-renders whenever a file is saved. That includes your own edits in an editor.
 - With `?embed=1` the viewer drops its panels and shows only the viewport, which fits next to the source in an editor tab:
 
-  ![main.scad next to the embedded viewer in VS Code](docs/assets/editor-split-view.jpg)
+  ![main.scad in an editor next to the embedded viewer](docs/assets/editor-split-view.jpg)
 
 - The agent inspects its own work from a 2x2 contact sheet (iso, front, right, top) and from section snapshots rendered by OpenSCAD. Sharp edges are drawn as dark outlines, so holes and openings show even in straight views.
 - Models are designed in their print orientation: the viewer, the check and the exported files show the part as it lies on the bed.
@@ -82,7 +82,7 @@ flowchart LR
 - **Parameter panel:** lists the OpenSCAD customizer parameters with their unit. Number fields take other units and arithmetic (`1 m`, `2,5 cm`, `1000 - 3 cm`, `100 cm * 2`) and convert them on Enter. Changing a value renders a temporary preview. "Send to agent" turns your values into a proposal the agent applies to the source.
 - **3D notes:** the Note tool (N) pins a numbered note wherever you click: on a face, an edge or a corner. You can add several, edit or delete them in place or in the Notes panel, and send them together. The agent gets each note's coordinates, normal and part, and what was clicked. That covers snapped edge end points and angle, flat face extent, or a fitted cylinder axis and diameter for holes and bosses. It also gets a snapshot of your view with the numbered pins. Sending again replaces notes the agent has not handled yet. Sent notes stay visible as dashed pins until the agent clears them.
 
-  ![A note pinned to an edge of the model, with the inline editor open and the note listed in the Notes panel](docs/assets/viewer-notes.jpg)
+  ![A note pinned to the top face of the model, with the inline editor open and the note listed in the Notes panel](docs/assets/viewer-notes.jpg)
 
 - **Version timeline:** open any checkpoint, or overlay one as a ghost to compare.
 - **3MF export:** the download button in the top bar runs the same export as `pnpm scad export`, limited to 3MF and the parts shown in the viewer. The files are written to `out/` (listed in `out/export.json`) and downloaded by the browser, one file per part. With tweaked parameters, a menu asks whether to export the source or apply the tweaks. Tweaked files are named `*-tweaked.3mf`, labelled `tweaked` instead of a version, and their values are stored in `export.json`. While an older checkpoint is open, the button downloads that version's stored preview 3MF instead. After every export the [printability check](#printability-check) runs on the exported files, and a toast shows the files with PASS, WARN or FAIL. FAIL does not block the export. Only one export per project runs at a time.
