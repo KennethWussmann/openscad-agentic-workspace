@@ -31,7 +31,16 @@ describe('settings', () => {
     expect(s.openscad.backend).toBe('manifold')
     expect(s.export.formats).toEqual(['3mf', 'stl'])
     expect(s.server.port).toBe(5180)
+    expect(s.server.host).toBe('localhost')
     expect(s.libraries).toEqual({})
+  })
+
+  it('accepts a server host and rejects an empty one', () => {
+    const paths = tempPaths('config-host')
+    write(paths.config, 'server:\n  host: 0.0.0.0\n')
+    expect(loadSettings(paths).server.host).toBe('0.0.0.0')
+    write(paths.config, 'server:\n  host: ""\n')
+    expect(() => loadSettings(paths)).toThrow(/host/)
   })
 
   it('rejects unknown keys with a readable message', () => {

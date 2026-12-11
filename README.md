@@ -143,7 +143,7 @@ Wall thickness is approximate. From each triangle's centroid, a ray is cast inwa
 - Render defines
 - Contact sheet settings
 - Export formats and file names
-- Server port
+- Server host, port and whether the browser opens
 - Printers and the active print settings (see [Printers](#printers)), and the minimum region area for the check
 - Third-party libraries pinned to a git ref
 
@@ -208,6 +208,25 @@ workspace/                    gitignored
     out/                      exports
     temp/                     scratch
 ```
+
+## Docker
+
+The `Dockerfile` in the repository root is a reference recipe for running the workspace in a container. It starts from Node 24, installs the pinned OpenSCAD development snapshot, `xvfb` and the Mesa software GL libraries, enables corepack, runs `pnpm install --frozen-lockfile` and `pnpm scad doctor`, and starts a virtual display (`Xvfb` on `:99`, `DISPLAY` is set in the image) because PNG sheets need one. The entrypoint `docker-entrypoint.sh` starts the display and the viewer and stays in the foreground while the viewer runs.
+
+```bash
+docker build -t scad-workspace .
+docker run --rm -p 5180:5180 -v scad-models:/workspace scad-workspace
+```
+
+Then open http://localhost:5180 on the host.
+
+- Volume: `/workspace` holds all models (`SCAD_WORKSPACE`). Mount a named volume or a host folder there, otherwise the models vanish with the container.
+- Port: the viewer listens on 5180. Publish it with `-p <host port>:5180`. If 5180 is taken inside the container, the next free port is used and has to be published too.
+- Settings: the image writes `server: { host: 0.0.0.0, open: false }` to `config.yaml`. `host: 0.0.0.0` binds the dev server to all interfaces so the published port reaches it, `open: false` stops it from calling `xdg-open`. Links printed by `pnpm scad open` use `localhost`, the address you open on the machine that publishes the port.
+- Environment variables: `SCAD_WORKSPACE` (models, default `/workspace` in the image), `SCAD_CONFIG` (config file location) and `OPENSCAD_PATH` (OpenSCAD executable, already on `PATH` in the image).
+- Commands: run them in the running container, e.g. `docker exec -it <container> pnpm scad doctor`. `DISPLAY` already points at the running virtual display.
+
+The viewer has no authentication or TLS. Binding to all interfaces is your decision: publish the port only to trusted networks, for example `-p 127.0.0.1:5180:5180`.
 
 ## Development
 

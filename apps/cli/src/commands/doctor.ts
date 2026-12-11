@@ -139,8 +139,13 @@ export const doctor = async ({ paths }: Ctx): Promise<Outcome> => {
       : 'none configured in the root config',
     ...(missingLibs.length ? { fix: 'Installed automatically on the next render, or run `pnpm scad lib sync`.' } : {}),
   })
-  checks.push({ name: 'server', ok: true, detail: server ? viewerUrl(server.port) : 'not running (`pnpm scad serve`)' })
-  return doctorOutcome(paths, checks, { openscad, printer, server: server ? viewerUrl(server.port) : null })
+  const host = settings.server.host
+  checks.push({
+    name: 'server',
+    ok: true,
+    detail: `${server ? viewerUrl(server) : 'not running (`pnpm scad serve`)'}, host ${host}`,
+  })
+  return doctorOutcome(paths, checks, { openscad, printer, server: server ? viewerUrl(server) : null })
 }
 
 const doctorOutcome = (paths: Paths, checks: Check[], extra: Record<string, unknown>): Outcome => {

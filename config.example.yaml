@@ -69,6 +69,9 @@ export:
   filename: "{project}-{part}"
 
 server:
+  # Address the dev server binds to. Use 0.0.0.0 in a container so a published port reaches it;
+  # the viewer links the agent prints then use localhost. The viewer has no authentication.
+  host: localhost
   # Preferred dev server port; the next free port is used if it is taken.
   port: 5180
   # Open the default browser when the agent shows a model and no viewer tab is connected.
