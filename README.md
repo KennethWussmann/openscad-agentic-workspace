@@ -211,7 +211,33 @@ workspace/                    gitignored
 
 ## Docker
 
-The `Dockerfile` in the repository root is a reference recipe for running the workspace in a container. It starts from Node 24, installs the pinned OpenSCAD development snapshot, `xvfb` and the Mesa software GL libraries, enables corepack, runs `pnpm install --frozen-lockfile` and `pnpm scad doctor`, and starts a virtual display (`Xvfb` on `:99`, `DISPLAY` is set in the image) because PNG sheets need one. The entrypoint `docker-entrypoint.sh` starts the display and the viewer and stays in the foreground while the viewer runs.
+A ready-built image is published to the GitHub Container Registry as `ghcr.io/kennethwussmann/openscad-agentic-workspace`. The image is public and built for `linux/amd64` only, there is no arm64 image. Pull and run it without cloning the repository:
+
+```bash
+docker pull ghcr.io/kennethwussmann/openscad-agentic-workspace:develop
+docker run --rm -p 5180:5180 -v scad-models:/workspace ghcr.io/kennethwussmann/openscad-agentic-workspace:develop
+```
+
+Published tags:
+
+| Tag | Published on | Points to |
+| --- | --- | --- |
+| `develop` | every push to `main` | the latest `main` |
+| `sha-<sha>` | every push to `main` | that commit of `main`, the short commit SHA |
+| `<major>.<minor>.<patch>`, e.g. `1.2.3` | every `v*.*.*` tag | that release, pre-releases like `1.3.0-rc.1` included |
+| `<major>.<minor>`, e.g. `1.2` | every `v*.*.*` tag | the newest release of that minor version |
+| `<major>`, e.g. `1` | every `v*.*.*` tag from `v1.0.0` on | the newest release of that major version |
+| `latest` | stable `v*.*.*` tags without a hyphen | the newest stable release |
+
+To build your own image on top of it, start from a pinned tag instead of cloning the repository and installing OpenSCAD yourself. The workspace lives in `/app`, OpenSCAD is on `PATH`:
+
+```dockerfile
+FROM ghcr.io/kennethwussmann/openscad-agentic-workspace:sha-<sha>
+```
+
+The `.github/workflows/docker.yml` workflow builds and publishes the image. It never runs on pull requests.
+
+The `Dockerfile` in the repository root is the recipe the image is built from, and you can build it yourself. It starts from Node 24, installs the pinned OpenSCAD development snapshot, `xvfb` and the Mesa software GL libraries, enables corepack, runs `pnpm install --frozen-lockfile` and `pnpm scad doctor`, and starts a virtual display (`Xvfb` on `:99`, `DISPLAY` is set in the image) because PNG sheets need one. The entrypoint `docker-entrypoint.sh` starts the display and the viewer and stays in the foreground while the viewer runs.
 
 ```bash
 docker build -t scad-workspace .
@@ -254,7 +280,7 @@ Viewer unit and component tests live next to the code in `apps/web/src` (`*.test
 
 The end-to-end tests start their own dev server on port 5399 (`E2E_PORT`) with a throwaway workspace in `apps/e2e/.test-tmp`, so your `workspace/` and `config.yaml` stay untouched. Every test creates its own project through `pnpm scad`, edits files on disk and drives the viewer in headless Chromium with software WebGL. The 3D scene is asserted through the UI it feeds, like the envelope in the title block, which comes from the meshes loaded into three.js. Tests in `broadcast.spec.ts` affect every open tab and run after the others, one at a time. Failures leave traces and screenshots in `apps/e2e/.test-tmp/results`, open them with `pnpm --filter @scad/e2e exec playwright show-trace <trace.zip>`.
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build and the end-to-end tests.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build and the end-to-end tests. `.github/workflows/docker.yml` publishes the Docker image on pushes to `main` and on `v*.*.*` tags.
 
 ## Honorable Mentions
 
