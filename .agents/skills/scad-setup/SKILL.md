@@ -9,7 +9,7 @@ Goal: `pnpm -s scad doctor` prints `Ready.` Work through the steps in order and 
 
 ## Container
 
-When the repository runs in a prebuilt Docker image (see the Docker section of the README), `pnpm -s scad doctor` printing `Ready.` means setup is done. Install nothing and ask nothing: nobody can answer in the container. Viewer links from `pnpm -s scad open` already use `localhost`, give them to the user as printed. Run render commands under `xvfb-run -a`. If doctor fails in a container, report the FAIL lines instead of installing tools.
+When the repository runs in a prebuilt Docker image (see the Docker section of the README), `pnpm -s scad doctor` printing `Ready.` means setup is done. Install nothing and ask nothing: nobody can answer in the container. Viewer links from `pnpm -s scad open` already use `localhost`, give them to the user as printed. A virtual display is already running (`DISPLAY=:99`), so render commands work as they are. If doctor fails in a container, report the FAIL lines instead of installing tools.
 
 ## 1. Node.js 24+
 

@@ -211,7 +211,7 @@ workspace/                    gitignored
 
 ## Docker
 
-The `Dockerfile` in the repository root is a reference recipe for running the workspace in a container. It starts from Node 24, installs the pinned OpenSCAD development snapshot, `xvfb` and the Mesa software GL libraries, enables corepack, runs `pnpm install --frozen-lockfile` and `pnpm scad doctor`, and starts commands under `xvfb-run -a` because PNG sheets need a display.
+The `Dockerfile` in the repository root is a reference recipe for running the workspace in a container. It starts from Node 24, installs the pinned OpenSCAD development snapshot, `xvfb` and the Mesa software GL libraries, enables corepack, runs `pnpm install --frozen-lockfile` and `pnpm scad doctor`, and starts a virtual display (`Xvfb` on `:99`, `DISPLAY` is set in the image) because PNG sheets need one. The entrypoint `docker-entrypoint.sh` starts the display and the viewer and stays in the foreground while the viewer runs.
 
 ```bash
 docker build -t scad-workspace .
@@ -224,7 +224,7 @@ Then open http://localhost:5180 on the host.
 - Port: the viewer listens on 5180. Publish it with `-p <host port>:5180`. If 5180 is taken inside the container, the next free port is used and has to be published too.
 - Settings: the image writes `server: { host: 0.0.0.0, open: false }` to `config.yaml`. `host: 0.0.0.0` binds the dev server to all interfaces so the published port reaches it, `open: false` stops it from calling `xdg-open`. Links printed by `pnpm scad open` use `localhost`, the address you open on the machine that publishes the port.
 - Environment variables: `SCAD_WORKSPACE` (models, default `/workspace` in the image), `SCAD_CONFIG` (config file location) and `OPENSCAD_PATH` (OpenSCAD executable, already on `PATH` in the image).
-- Commands: run them in the running container under a display, e.g. `docker exec -it <container> xvfb-run -a pnpm scad doctor`.
+- Commands: run them in the running container, e.g. `docker exec -it <container> pnpm scad doctor`. `DISPLAY` already points at the running virtual display.
 
 The viewer has no authentication or TLS. Binding to all interfaces is your decision: publish the port only to trusted networks, for example `-p 127.0.0.1:5180:5180`.
 

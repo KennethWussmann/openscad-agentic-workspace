@@ -20,6 +20,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 
 ENV SCAD_WORKSPACE=/workspace
+ENV DISPLAY=:99
 RUN mkdir -p /workspace \
  && printf 'server:\n  host: 0.0.0.0\n  open: false\n' > config.yaml \
  && xvfb-run -a pnpm scad doctor
@@ -27,4 +28,4 @@ RUN mkdir -p /workspace \
 VOLUME /workspace
 EXPOSE 5180
 
-CMD ["xvfb-run", "-a", "pnpm", "scad", "serve"]
+CMD ["./docker-entrypoint.sh"]
