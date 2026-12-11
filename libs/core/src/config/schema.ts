@@ -96,6 +96,7 @@ export const SettingsSchema = z
       .prefault({}),
     server: z
       .strictObject({
+        host: z.string().min(1).default('localhost'),
         port: z.number().int().min(1024).max(65535).default(5180),
         open: z.boolean().default(true),
       })

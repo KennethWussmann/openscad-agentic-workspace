@@ -8,7 +8,7 @@ import { viewerApi } from '../server.ts'
 export const renderViaServerOrLocal = async (paths: Paths, project: string, parts?: string[], set?: string) => {
   const server = await serverFor(paths)
   if (server && !parts && !set) {
-    const result = await viewerApi(server.port).render(project)
+    const result = await viewerApi(server).render(project)
     return { result, server }
   }
   const openscad = await resolveOpenscad(paths)

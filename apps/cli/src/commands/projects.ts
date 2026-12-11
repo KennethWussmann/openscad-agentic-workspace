@@ -67,7 +67,7 @@ export const status = async ({ paths, args }: Ctx): Promise<Outcome> => {
     changedSinceVersion: isDirty(paths, project),
     proposals,
     check: printCheck,
-    viewer: server ? viewerUrl(server.port, project) : null,
+    viewer: server ? viewerUrl(server, project) : null,
   }
   const lines = [
     `${config.meta.name} (${project})  dir ${rel(paths, layout.dir)}`,

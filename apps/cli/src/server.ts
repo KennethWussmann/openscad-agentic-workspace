@@ -5,7 +5,10 @@ import path from 'node:path'
 import type { Paths } from '@scad/core'
 import { APP_ID, createApiClient, type Health, PROJECT_PARAM } from '@scad/protocol'
 
-export type ServerInfo = { port: number; pid: number; started: boolean }
+export type ServerTarget = { host: string; port: number }
+export type ServerInfo = { host: string; port: number; pid: number; started: boolean }
+
+const WILDCARD_HOSTS = new Set(['0.0.0.0', '::', '[::]'])
 
 const PORT_RANGE = 10
 
@@ -17,10 +20,15 @@ const readState = (paths: Paths): { port: number } | null => {
   }
 }
 
-export const viewerApi = (port: number) => createApiClient(`http://localhost:${port}`)
+export const browseHost = (host: string) => {
+  if (WILDCARD_HOSTS.has(host)) return 'localhost'
+  return host.includes(':') && !host.startsWith('[') ? `[${host}]` : host
+}
 
-export const health = (port: number): Promise<Health | null> =>
-  viewerApi(port)
+export const viewerApi = (server: ServerTarget) => createApiClient(`http://${browseHost(server.host)}:${server.port}`)
+
+export const health = (server: ServerTarget): Promise<Health | null> =>
+  viewerApi(server)
     .health(AbortSignal.timeout(800))
     .catch(() => null)
 
@@ -34,20 +42,27 @@ const isFree = (port: number) =>
     srv.listen(port, () => srv.close(() => resolve(true)))
   })
 
-export const findServer = async (paths: Paths, basePort: number): Promise<ServerInfo | null> => {
+export const findServer = async (paths: Paths, target: ServerTarget): Promise<ServerInfo | null> => {
+  const { host, port: basePort } = target
   const recorded = readState(paths)?.port
   const ports = [...new Set([recorded, ...Array.from({ length: PORT_RANGE }, (_, i) => basePort + i)])].filter(
     (p): p is number => typeof p === 'number',
   )
   for (const port of ports) {
-    const h = await health(port)
-    if (ours(paths, h)) return { port, pid: (h as Health).pid, started: false }
+    const h = await health({ host, port })
+    if (ours(paths, h)) return { host, port, pid: (h as Health).pid, started: false }
   }
   return null
 }
 
-export const ensureServer = async (paths: Paths, basePort: number): Promise<ServerInfo> => {
-  const running = await findServer(paths, basePort)
+export const viteLaunch = (paths: Paths, host: string, port: number) => ({
+  args: ['--host', host, '--port', String(port), '--strictPort'],
+  env: { SCAD_WORKSPACE: paths.workspace, SCAD_CONFIG: paths.config, SCAD_SERVER_HOST: host },
+})
+
+export const ensureServer = async (paths: Paths, target: ServerTarget): Promise<ServerInfo> => {
+  const { host, port: basePort } = target
+  const running = await findServer(paths, target)
   if (running) return running
   let port: number | null = null
   for (let i = 0; i < PORT_RANGE; i++) {
@@ -62,33 +77,34 @@ export const ensureServer = async (paths: Paths, basePort: number): Promise<Serv
   if (!existsSync(vite)) throw new Error('Vite is not installed. Run `pnpm install` in the repository root.')
   mkdirSync(paths.workspace, { recursive: true })
   const log = openSync(paths.serverLog, 'a')
-  const child = spawn(process.execPath, [vite, '--port', String(port), '--strictPort'], {
+  const launch = viteLaunch(paths, host, port)
+  const child = spawn(process.execPath, [vite, ...launch.args], {
     cwd: web,
     detached: true,
     stdio: ['ignore', log, log],
-    env: { ...process.env, SCAD_WORKSPACE: paths.workspace, SCAD_CONFIG: paths.config },
+    env: { ...process.env, ...launch.env },
     windowsHide: true,
   })
   child.unref()
   writeFileSync(paths.serverState, JSON.stringify({ port, pid: child.pid }))
   const deadline = Date.now() + 30000
   while (Date.now() < deadline) {
-    const h = await health(port)
-    if (ours(paths, h)) return { port, pid: (h as Health).pid, started: true }
+    const h = await health({ host, port })
+    if (ours(paths, h)) return { host, port, pid: (h as Health).pid, started: true }
     await new Promise((r) => setTimeout(r, 300))
   }
   throw new Error(`Dev server did not come up on port ${port}, see ${paths.serverLog}`)
 }
 
-export const stopServer = async (paths: Paths, basePort: number) => {
-  const running = await findServer(paths, basePort)
+export const stopServer = async (paths: Paths, target: ServerTarget) => {
+  const running = await findServer(paths, target)
   if (!running) return null
   process.kill(running.pid)
   return running
 }
 
-export const viewerUrl = (port: number, project?: string) =>
-  `http://localhost:${port}/${project ? `?${PROJECT_PARAM}=${encodeURIComponent(project)}` : ''}`
+export const viewerUrl = (server: ServerTarget, project?: string) =>
+  `http://${browseHost(server.host)}:${server.port}/${project ? `?${PROJECT_PARAM}=${encodeURIComponent(project)}` : ''}`
 
 export const openBrowser = (url: string) => {
   const [cmd, args] =

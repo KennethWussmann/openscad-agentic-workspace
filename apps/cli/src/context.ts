@@ -69,7 +69,7 @@ export const partsFlag = (flags: Flags) =>
 
 export const rel = (paths: Paths, file: string) => toPosix(path.relative(paths.root, file))
 
-export const serverFor = async (paths: Paths) => findServer(paths, loadSettings(paths).server.port)
+export const serverFor = async (paths: Paths) => findServer(paths, loadSettings(paths).server)
 
 export const parseDefines = (raw: string[] = []) =>
   Object.fromEntries(

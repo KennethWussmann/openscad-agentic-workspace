@@ -7,6 +7,10 @@ description: Set up this OpenSCAD workspace repository on a new machine or fresh
 
 Goal: `pnpm -s scad doctor` prints `Ready.` Work through the steps in order and stop at the first one that needs the user. All commands run from the repository root.
 
+## Container
+
+When the repository runs in a prebuilt Docker image (see the Docker section of the README), `pnpm -s scad doctor` printing `Ready.` means setup is done. Install nothing and ask nothing: nobody can answer in the container. Viewer links from `pnpm -s scad open` already use `localhost`, give them to the user as printed. Run render commands under `xvfb-run -a`. If doctor fails in a container, report the FAIL lines instead of installing tools.
+
 ## 1. Node.js 24+
 
 Check with `node --version`. The CLI runs TypeScript directly through Node's built-in type stripping, so Node 24 or newer is required (`.node-version` pins the major).

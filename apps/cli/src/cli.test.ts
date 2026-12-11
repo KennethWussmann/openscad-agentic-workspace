@@ -51,6 +51,10 @@ it('shows the active printer and validates project configs in doctor', () => {
   rmSync(path.join(workspace, 'broken'), { recursive: true, force: true })
 })
 
+it('reports the configured server host in doctor', () => {
+  expect(scad('doctor').stdout).toMatch(/server .*host localhost/)
+})
+
 it('requires a project for check', () => {
   const r = scad('check')
   expect(r.code).toBe(2)

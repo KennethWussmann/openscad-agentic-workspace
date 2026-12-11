@@ -33,7 +33,7 @@ export const render = async ({ paths, flags, args }: Ctx): Promise<Outcome> => {
     ...result,
     sheet: sheet?.sheet ?? null,
     sheetDiagnostics: sheet?.diagnostics ?? [],
-    viewer: server ? viewerUrl(server.port, project) : null,
+    viewer: server ? viewerUrl(server, project) : null,
     latestVersion: latest?.id ?? null,
     changedSinceVersion: dirty,
     setIssues,
@@ -48,7 +48,7 @@ export const render = async ({ paths, flags, args }: Ctx): Promise<Outcome> => {
   lines.push(
     `  version: ${latest ? `${latest.id}${dirty ? ' + uncheckpointed changes' : ' (unchanged)'}` : 'none yet'}`,
   )
-  if (server) lines.push(`  viewer: ${viewerUrl(server.port, project)}`)
+  if (server) lines.push(`  viewer: ${viewerUrl(server, project)}`)
   return { data, text: lines.join('\n'), exitCode: result.status === 'ok' ? 0 : 1 }
 }
 

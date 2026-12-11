@@ -4,8 +4,8 @@ import { ensureServer, openBrowser, stopServer, viewerApi, viewerUrl } from '../
 
 export const serve = async ({ paths }: Ctx): Promise<Outcome> => {
   const settings = loadSettings(paths)
-  const server = await ensureServer(paths, settings.server.port)
-  const url = viewerUrl(server.port)
+  const server = await ensureServer(paths, settings.server)
+  const url = viewerUrl(server)
   return {
     data: { ...server, url, log: rel(paths, paths.serverLog) },
     text: `${server.started ? 'Started' : 'Running'} ${url}  (log: ${rel(paths, paths.serverLog)})`,
@@ -16,9 +16,9 @@ export const open = async ({ paths, flags, args }: Ctx): Promise<Outcome> => {
   const project = args[0]
   if (project) requireProject(paths, project)
   const settings = loadSettings(paths)
-  const server = await ensureServer(paths, settings.server.port)
-  const url = viewerUrl(server.port, project)
-  const client = viewerApi(server.port)
+  const server = await ensureServer(paths, settings.server)
+  const url = viewerUrl(server, project)
+  const client = viewerApi(server)
   const viewers = await client.viewers()
   let action: 'navigated' | 'opened' | 'none'
   if (viewers.total > 0 && project) {
@@ -39,7 +39,7 @@ export const open = async ({ paths, flags, args }: Ctx): Promise<Outcome> => {
 }
 
 export const stop = async ({ paths }: Ctx): Promise<Outcome> => {
-  const stopped = await stopServer(paths, loadSettings(paths).server.port)
+  const stopped = await stopServer(paths, loadSettings(paths).server)
   return {
     data: { stopped: Boolean(stopped) },
     text: stopped ? `Stopped dev server on port ${stopped.port}` : 'No dev server running.',
