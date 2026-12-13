@@ -2,9 +2,6 @@
 
 A workspace for building parametric 3D models together with a coding agent. The agent writes OpenSCAD, renders through the OpenSCAD CLI and checkpoints every change. A live viewer in your browser shows the model taking shape while the agent works.
 
-> [!WARNING]
-> This entire project is vibe coded. I did not write or read any of the code myself. Use it at your own risk.
-
 ![The start page: a grid of project cards with rendered previews, dimensions, part and version counts and print check status](docs/assets/start-page.jpg)
 
 ## Setup
